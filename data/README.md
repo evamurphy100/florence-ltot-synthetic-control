@@ -24,4 +24,4 @@ run. Everything in `R/03_simulation.R` runs without it.
 |---|---|---|
 | `ZIP_TRACT_122020.xlsx` | HUD ZIP-to-census-tract crosswalk, December 2020, used to apportion tract populations to ZIP3 regions | HUD USPS Crosswalk Files |
 | `NC_2016_reduced.xlsx` | North Carolina tract-level population | [Link](https://github.com/evamurphy100/Impact-of-Resource-Accessibility-Disruptions-on-Addiction-Treatments/blob/main/NC_2016_reduced.xlsx)  |
-| `nc_soil_2017_2018.Rdata` | Soil moisture and streamflow covariates for North Carolina | TODO: add the source and the retrieval date |
+| `nc_soil_2017_2018.Rdata` | Soil moisture and streamflow covariates for North Carolina | [Link](https://github.com/evamurphy100/Impact-of-Resource-Accessibility-Disruptions-on-Addiction-Treatments/blob/main/nc_soil_2017_2018.Rdata) |
