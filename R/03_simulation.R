@@ -1,18 +1,11 @@
 # ============================================================================
-# Simulation study: hierarchical Bayesian synthetic control (Florence paper)
+# Simulation study: hierarchical Bayesian synthetic control
 #
 # Usage on the HPC:
-#   Rscript simulation_hpc.R run 1      # run scenario 1 (all reps)
+#   Rscript simulation_hpc.R run 1     
 #   Rscript simulation_hpc.R run 2
 #   Rscript simulation_hpc.R run 3
-#   Rscript simulation_hpc.R combine    # after all runs finish: build metrics
-#
-# With a SLURM array job (--array=1-3), you can call
-#   Rscript simulation_hpc.R run
-# and the scenario is taken from SLURM_ARRAY_TASK_ID.
-#
-# Each replicate is saved to its own file as soon as it finishes, so a job
-# that is stopped can be resubmitted and will skip replicates already done.
+#   Rscript simulation_hpc.R combine    
 # ============================================================================
 
 suppressPackageStartupMessages({
@@ -23,14 +16,14 @@ suppressPackageStartupMessages({
 })
 
 # ----------------------------------------------------------------------------
-# 0. Settings (EDIT HERE)
+# 0. Settings
 # ----------------------------------------------------------------------------
 
 # Paths
 stan_file_full <- "stan/sc_stan.stan"
 stan_file_nodecomp <- "stan/sc_stan_no_decomp.stan"
-out_dir <- "sim_output"          # results are written here
-# set_cmdstan_path("/path/to/cmdstan")      # uncomment if needed on the HPC
+out_dir <- "sim_output"  
+# set_cmdstan_path("/path/to/cmdstan")  
 
 # Simulation size
 N_reps <- 100
@@ -53,8 +46,8 @@ T_treated <- T_times - treated_time + 1
 # True parameters
 p_true <- c(0.25, 0.40, 0.70, 0.45)
 phi_true <- c(0.6, 0.7, 0.5, 0.8)
-sigma_true <- c(0.3, 0.2, 0.4, 0.25)     # marginal SDs of the beta processes
-beta0_true <- c(-2.0, -1.5, -3.0, -2.5)  # long-run means of the beta processes
+sigma_true <- c(0.3, 0.2, 0.4, 0.25)  
+beta0_true <- c(-2.0, -1.5, -3.0, -2.5)  
 gamma_true <- 0.45
 d_true <- exp(-gamma_true * (seq_len(T_treated) - 1))
 
