@@ -43,7 +43,7 @@ add_loglik(file.path(stan_dir, "sc_stan.stan"),
 add_loglik(file.path(stan_dir, "sc_stan_no_decomp.stan"),
            file.path(stan_dir, "sc_stan_no_decomp_loglik.stan"))
 
-mod_full_ll     <- cmdstan_model(file.path(stan_dir, "sc_stan_loglik.stan"),
+mod_full_ll <- cmdstan_model(file.path(stan_dir, "sc_stan_loglik.stan"),
                                  stanc_options = list("O1"))
 mod_nodecomp_ll <- cmdstan_model(file.path(stan_dir, "sc_stan_no_decomp_loglik.stan"),
                                  stanc_options = list("O1"))
@@ -52,8 +52,8 @@ mod_nodecomp_ll <- cmdstan_model(file.path(stan_dir, "sc_stan_no_decomp_loglik.s
 # 2. Load each original fit (from its CSV files) and its data
 # ----------------------------------------------------------------------------
 load_fit <- function(rds_file) {
-  obj   <- readRDS(rds_file)
-  fit   <- if (inherits(obj, "CmdStanMCMC")) obj else obj$st_fit$posterior
+  obj <- readRDS(rds_file)
+  fit <- if (inherits(obj, "CmdStanMCMC")) obj else obj$st_fit$posterior
   files <- file.path(getwd(), basename(fit$runset$output_files()))
   if (!all(file.exists(files))) stop("CSV files not found for ", rds_file)
   list(fit = as_cmdstan_fit(files), obj = obj)
@@ -90,8 +90,8 @@ print(loo_fl)
 print(loo_st)
 print(loo_nd)
 
-comparison <- loo_compare(list(Proposed           = loo_fl,
-                               Static             = loo_st,
+comparison <- loo_compare(list(Proposed = loo_fl,
+                               Static = loo_st,
                                `No decomposition` = loo_nd))
 print(comparison)
 
