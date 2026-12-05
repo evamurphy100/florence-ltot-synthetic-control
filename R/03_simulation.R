@@ -27,36 +27,36 @@ suppressPackageStartupMessages({
 # ----------------------------------------------------------------------------
 
 # Paths
-stan_file_full     <- "stan/sc_stan.stan"
+stan_file_full <- "stan/sc_stan.stan"
 stan_file_nodecomp <- "stan/sc_stan_no_decomp.stan"
-out_dir            <- "sim_output"          # results are written here
+out_dir <- "sim_output"          # results are written here
 # set_cmdstan_path("/path/to/cmdstan")      # uncomment if needed on the HPC
 
 # Simulation size
 N_reps <- 100
 
 # Sampler settings (same as the original simulation; adjust if desired)
-n_chains      <- 2
-iter_warmup   <- 300
+n_chains <- 2
+iter_warmup <- 300
 iter_sampling <- 700
-adapt_delta   <- 0.95
+adapt_delta <- 0.95
 max_treedepth <- 12
 
 # Design
-N_units      <- 18
-N_treated    <- 4
-T_times      <- 28
+N_units <- 18
+N_treated <- 4
+T_times <- 28
 treated_time <- 22
-K_latent     <- 4
-T_treated    <- T_times - treated_time + 1
+K_latent <- 4
+T_treated <- T_times - treated_time + 1
 
 # True parameters
-p_true     <- c(0.25, 0.40, 0.70, 0.45)
-phi_true   <- c(0.6, 0.7, 0.5, 0.8)
+p_true <- c(0.25, 0.40, 0.70, 0.45)
+phi_true <- c(0.6, 0.7, 0.5, 0.8)
 sigma_true <- c(0.3, 0.2, 0.4, 0.25)     # marginal SDs of the beta processes
 beta0_true <- c(-2.0, -1.5, -3.0, -2.5)  # long-run means of the beta processes
 gamma_true <- 0.45
-d_true     <- exp(-gamma_true * (seq_len(T_treated) - 1))
+d_true <- exp(-gamma_true * (seq_len(T_treated) - 1))
 
 # Disruption trajectory supplied to the model (d_tilde_t).
 # TODO: replace with the d_tilde_t values used in the application
@@ -65,7 +65,7 @@ d_prior_florence <- c(1.000, 0.677, 0.426, 0.273, 0.103, 0.069, 0.069)
 
 # Misspecified evacuated proportions supplied to the model (drawn once)
 set.seed(456)
-p_prior_small  <- pmin(pmax(p_true * runif(N_treated, 0.95, 1.05), 0.01), 0.99)
+p_prior_small <- pmin(pmax(p_true * runif(N_treated, 0.95, 1.05), 0.01), 0.99)
 p_prior_medium <- pmin(pmax(p_true * runif(N_treated, 0.80, 1.20), 0.01), 0.99)
 
 scenarios <- list(
@@ -94,7 +94,7 @@ generate_beta <- function(T, phi, sigma, beta0) {
 generate_data <- function() {
   N_control <- N_units - N_treated
 
-  p_it_true    <- outer(d_true, p_true)
+  p_it_true <- outer(d_true, p_true)
   beta_it_true <- sapply(seq_len(N_treated), function(n)
     generate_beta(T_treated, phi_true[n], sigma_true[n], beta0_true[n]))
   delta_it_true <- beta_it_true * p_it_true
@@ -104,9 +104,9 @@ generate_data <- function() {
     if (k > 1) Lambda[1:(k - 1), k] <- 0
     Lambda[k, k] <- abs(Lambda[k, k])
   }
-  F_t     <- matrix(rnorm(T_times * K_latent), nrow = T_times, ncol = K_latent)
+  F_t <- matrix(rnorm(T_times * K_latent), nrow = T_times, ncol = K_latent)
   epsilon <- matrix(rnorm(T_times * N_units, 0, 0.1), nrow = T_times, ncol = N_units)
-  Y       <- F_t %*% t(Lambda) + epsilon
+  Y <- F_t %*% t(Lambda) + epsilon
 
   treated_cols <- (N_control + 1):N_units
   for (n in seq_len(N_treated)) {
@@ -126,36 +126,36 @@ format_stan_data <- function(Y, p_prior, d_prior) {
   mu_p <- pmin(pmax(outer(d_prior, p_prior), 0.001), 0.999)
 
   list(
-    Y_obs                      = Y,
-    N_units                    = N_units,
-    T_times                    = T_times,
-    K_latent                   = K_latent,
-    L_covars                   = 0,
-    X                          = array(dim = c(N_units, T_times, 0)),
-    treated_time               = treated_time,
-    N_treated                  = N_treated,
-    treated_units              = treated_units,
+    Y_obs = Y,
+    N_units = N_units,
+    T_times = T_times,
+    K_latent = K_latent,
+    L_covars = 0,
+    X = array(dim = c(N_units, T_times, 0)),
+    treated_time = treated_time,
+    N_treated = N_treated,
+    treated_units = treated_units,
     causal_effects_prior_scale = 2,
     unit_intercept_prior_scale = 1,
     unit_coefs_sd_prior_scale  = numeric(0),
-    time_coefs_sd              = numeric(0),
-    phi_latent_lb              = 0,
-    phi_latent_ub              = 0.99999,
-    phi_zeta_lb                = numeric(0),
-    phi_zeta_ub                = numeric(0),
-    lambda_ub                  = 0.999,
-    lambda_lb                  = 0,
-    T_treated_data             = T_treated,
-    mu_p                       = mu_p,
-    cov_eff_re_df              = 5,
-    cov_eff_re_S               = diag(N_treated),
-    include_intercepts         = 1,
-    include_time_coefs         = 0,
-    include_unit_coefs         = 0,
-    include_ce_random_effects  = 0,
-    zap                        = 0,
-    hierarchical_delta         = 1,
-    t_df                       = 0
+    time_coefs_sd = numeric(0),
+    phi_latent_lb = 0,
+    phi_latent_ub = 0.99999,
+    phi_zeta_lb = numeric(0),
+    phi_zeta_ub = numeric(0),
+    lambda_ub = 0.999,
+    lambda_lb = 0,
+    T_treated_data = T_treated,
+    mu_p = mu_p,
+    cov_eff_re_df = 5,
+    cov_eff_re_S = diag(N_treated),
+    include_intercepts = 1,
+    include_time_coefs = 0,
+    include_unit_coefs = 0,
+    include_ce_random_effects = 0,
+    zap = 0,
+    hierarchical_delta = 1,
+    t_df = 0
   )
 }
 
@@ -166,17 +166,17 @@ format_stan_data <- function(Y, p_prior, d_prior) {
 fit_model <- function(model, stan_data, seed, csv_dir) {
   tryCatch(
     model$sample(
-      data            = stan_data,
-      chains          = n_chains,
+      data = stan_data,
+      chains = n_chains,
       parallel_chains = n_chains,
-      iter_warmup     = iter_warmup,
-      iter_sampling   = iter_sampling,
-      adapt_delta     = adapt_delta,
-      max_treedepth   = max_treedepth,
-      seed            = seed,
-      output_dir      = csv_dir,
-      refresh         = 0,
-      show_messages   = FALSE
+      iter_warmup = iter_warmup,
+      iter_sampling = iter_sampling,
+      adapt_delta = adapt_delta,
+      max_treedepth = max_treedepth,
+      seed = seed,
+      output_dir = csv_dir,
+      refresh = 0,
+      show_messages = FALSE
     ),
     error = function(e) {
       message("Model fitting failed: ", conditionMessage(e))
@@ -199,11 +199,11 @@ extract_raw <- function(fit, delta_true) {
 
   summ |>
     mutate(
-      week     = as.integer(sub(".*\\[(\\d+),(\\d+)\\]", "\\1", variable)),
-      col      = as.integer(sub(".*\\[(\\d+),(\\d+)\\]", "\\2", variable)),
+      week = as.integer(sub(".*\\[(\\d+),(\\d+)\\]", "\\1", variable)),
+      col = as.integer(sub(".*\\[(\\d+),(\\d+)\\]", "\\2", variable)),
       true_val = delta_true[cbind(week, col)],
-      n_div    = sum(diag$num_divergent),
-      n_maxtd  = sum(diag$num_max_treedepth),
+      n_div = sum(diag$num_divergent),
+      n_maxtd = sum(diag$num_max_treedepth),
       min_ebfmi = min(diag$ebfmi)
     ) |>
     select(week, col, true_val, mean, sd, q2.5, q5, q95, q97.5,
@@ -217,11 +217,11 @@ extract_raw <- function(fit, delta_true) {
 run_scenario <- function(s) {
   scenario <- scenarios[[s]]
   scen_dir <- file.path(out_dir, paste0("scenario", s))
-  csv_dir  <- file.path(scen_dir, "csv_tmp")
+  csv_dir <- file.path(scen_dir, "csv_tmp")
   dir.create(csv_dir, recursive = TRUE, showWarnings = FALSE)
 
   message("Compiling models...")
-  model_full     <- cmdstan_model(stan_file_full,     stanc_options = list("O1"))
+  model_full <- cmdstan_model(stan_file_full, stanc_options = list("O1"))
   model_nodecomp <- cmdstan_model(stan_file_nodecomp, stanc_options = list("O1"))
 
   message("=== Scenario ", s, ": ", scenario$name, " === ", format(Sys.time()))
@@ -237,16 +237,16 @@ run_scenario <- function(s) {
     set.seed(rep)
     sim <- generate_data()
 
-    data_full   <- format_stan_data(sim$Y, scenario$p_prior, scenario$d_prior)
+    data_full <- format_stan_data(sim$Y, scenario$p_prior, scenario$d_prior)
     data_static <- format_stan_data(sim$Y, scenario$p_prior, rep(1, T_treated))
 
-    fit_full     <- fit_model(model_full,     data_full,   seed = 10000 + rep, csv_dir)
-    fit_static   <- fit_model(model_full,     data_static, seed = 20000 + rep, csv_dir)
-    fit_nodecomp <- fit_model(model_nodecomp, data_full,   seed = 30000 + rep, csv_dir)
+    fit_full <- fit_model(model_full, data_full, seed = 10000 + rep, csv_dir)
+    fit_static <- fit_model(model_full, data_static, seed = 20000 + rep, csv_dir)
+    fit_nodecomp <- fit_model(model_nodecomp, data_full, seed = 30000 + rep, csv_dir)
 
     res <- bind_rows(
-      extract_raw(fit_full,     sim$delta_true) |> mutate(model = "Proposed"),
-      extract_raw(fit_static,   sim$delta_true) |> mutate(model = "Static"),
+      extract_raw(fit_full, sim$delta_true) |> mutate(model = "Proposed"),
+      extract_raw(fit_static, sim$delta_true) |> mutate(model = "Static"),
       extract_raw(fit_nodecomp, sim$delta_true) |> mutate(model = "No decomposition")
     ) |>
       mutate(rep = rep, scenario = scenario$name, scenario_id = s)
@@ -276,16 +276,16 @@ combine_results <- function() {
   metrics <- raw |>
     group_by(scenario, model, col) |>
     summarise(
-      bias      = mean(mean - true_val),
-      rmse      = sqrt(mean((mean - true_val)^2)),
-      mae       = mean(abs(mean - true_val)),
+      bias = mean(mean - true_val),
+      rmse = sqrt(mean((mean - true_val)^2)),
+      mae = mean(abs(mean - true_val)),
       rel_error = sum(abs(mean - true_val)) / sum(abs(true_val)),
-      cov90     = mean(q5   <= true_val & true_val <= q95),
-      cov95     = mean(q2.5 <= true_val & true_val <= q97.5),
-      width90   = mean(q95   - q5),
-      width95   = mean(q97.5 - q2.5),
-      n_reps    = n_distinct(rep),
-      .groups   = "drop"
+      cov90 = mean(q5   <= true_val & true_val <= q95),
+      cov95 = mean(q2.5 <= true_val & true_val <= q97.5),
+      width90 = mean(q95   - q5),
+      width95 = mean(q97.5 - q2.5),
+      n_reps = n_distinct(rep),
+      .groups = "drop"
     ) |>
     mutate(p_true = p_true[col]) |>
     arrange(scenario, p_true, model)
@@ -297,10 +297,10 @@ combine_results <- function() {
   conv <- raw |>
     group_by(scenario, model) |>
     summarise(
-      max_rhat         = max(rhat, na.rm = TRUE),
-      min_ess_bulk     = min(ess_bulk, na.rm = TRUE),
-      fits_with_div    = n_distinct(rep[n_div > 0]),
-      fits_low_ebfmi   = n_distinct(rep[min_ebfmi < 0.3]),
+      max_rhat = max(rhat, na.rm = TRUE),
+      min_ess_bulk = min(ess_bulk, na.rm = TRUE),
+      fits_with_div = n_distinct(rep[n_div > 0]),
+      fits_low_ebfmi = n_distinct(rep[min_ebfmi < 0.3]),
       .groups = "drop"
     )
   saveRDS(conv, file.path(out_dir, "sim_convergence.rds"))
