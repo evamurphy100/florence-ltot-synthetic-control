@@ -27,25 +27,25 @@ library(stringr)
 # Raw data files are expected in data/ (see data/README.md).
 data_dir <- "data/"
 stan_dir <- "stan/"
-fig_dir  <- "figures/"
+fig_dir <- "figures/"
 dir.create(fig_dir, showWarnings = FALSE)
 
 # ============================================================================
 # 3. Load Data
 # ============================================================================
-bup_patient     <- read.csv(paste0(data_dir, "rad_pain_obj02_2018_revB.csv"))
+bup_patient <- read.csv(paste0(data_dir, "rad_pain_obj02_2018_revB.csv"))
 load(paste0(data_dir, "nc_soil_2017_2018.Rdata"))
 NC_demographics <- read_excel(paste0(data_dir, "NC_2016_reduced.xlsx"))
-hud_crosswalk   <- read_xlsx(paste0(data_dir, "ZIP_TRACT_122020.xlsx"))
+hud_crosswalk <- read_xlsx(paste0(data_dir, "ZIP_TRACT_122020.xlsx"))
 
 # ============================================================================
 # 4. Define Key Dates
 # ============================================================================
-start_date      <- as.Date("2018-04-14")
-end_date        <- as.Date("2018-10-22")
+start_date <- as.Date("2018-04-14")
+end_date <- as.Date("2018-10-22")
 evacuation_date <- as.Date("2018-09-10")
-treated_zip3s   <- c("278", "279", "284", "285")
-excluded_zip3s  <- c("283", "275")
+treated_zip3s <- c("278", "279", "284", "285")
+excluded_zip3s <- c("283", "275")
 
 # ============================================================================
 # 5. Aggregate Population to ZIP3 Level
@@ -59,22 +59,20 @@ nc_zip3_pop <- NC_demographics %>%
 # 6. Process Patient-Level Buprenorphine Data
 # ============================================================================
 nc_bup_patient <- bup_patient %>%
-  mutate(
-    date     = ISOweek::ISOweek2date(paste0(ISO_DATE, "-1")),
-    PAT_ZIP3 = as.character(PAT_ZIP3)
-  ) %>%
+  mutate(date = ISOweek::ISOweek2date(paste0(ISO_DATE, "-1")),
+         PAT_ZIP3 = as.character(PAT_ZIP3)
+        ) %>%
   filter(date >= start_date & date <= end_date) %>%
   group_by(PAT_ZIP3, date) %>%
   summarise(
-    ltot_count  = sum(LTOT_COUNT, na.rm = TRUE),
+    ltot_count = sum(LTOT_COUNT, na.rm = TRUE),
     total_count = sum(COUNT_TOTAL, na.rm = TRUE),
     .groups = "drop"
   ) %>%
   left_join(nc_zip3_pop, by = c("PAT_ZIP3" = "zip3")) %>%
-  mutate(
-    log_ltot_rate = log((ltot_count + 1) / TotPop),
-    week_counter  = as.numeric(date - start_date) %/% 7 + 1
-  ) %>%
+  mutate(log_ltot_rate = log((ltot_count + 1) / TotPop),
+         week_counter  = as.numeric(date - start_date) %/% 7 + 1
+        ) %>%
   filter(PAT_ZIP3 != "28")
 
 # ============================================================================
@@ -104,8 +102,8 @@ grid_to_zip3 <- st_join(soil_points, nc_zip3_boundaries) %>%
   select(grid, zip3) %>%
   filter(!is.na(zip3))
 
-all_zip3s      <- unique(nc_zip3_boundaries$zip3)
-missing_zip3s  <- setdiff(all_zip3s, unique(grid_to_zip3$zip3))
+all_zip3s <- unique(nc_zip3_boundaries$zip3)
+missing_zip3s <- setdiff(all_zip3s, unique(grid_to_zip3$zip3))
 
 if (length(missing_zip3s) > 0) {
   missing_centroids <- nc_zip3_boundaries %>%
@@ -114,7 +112,7 @@ if (length(missing_zip3s) > 0) {
   
   closest_assignments <- do.call(rbind, lapply(missing_zip3s, function(z) {
     target <- missing_centroids %>% filter(zip3 == z)
-    idx    <- which.min(st_distance(target, soil_points))
+    idx <- which.min(st_distance(target, soil_points))
     data.frame(grid = soil_points$grid[idx], zip3 = z)
   }))
   
@@ -134,12 +132,11 @@ streamflow_by_zip3 <- nc_streamflow_clean %>%
 stacked4_data_pat <- nc_bup_patient %>%
   left_join(streamflow_by_zip3, by = c("PAT_ZIP3" = "zip3", "week_counter")) %>%
   filter(!PAT_ZIP3 %in% excluded_zip3s) %>%
-  mutate(
-    D = ifelse(PAT_ZIP3 %in% treated_zip3s & week_counter >= 22, 1, 0),
-    zcta3  = PAT_ZIP3,
-    week = week_counter,
-    BupLog = log_ltot_rate
-  ) %>%
+  mutate(D = ifelse(PAT_ZIP3 %in% treated_zip3s & week_counter >= 22, 1, 0),
+         zcta3  = PAT_ZIP3,
+         week = week_counter,
+         BupLog = log_ltot_rate
+        ) %>%
   filter(!is.na(stream7day)) %>%
   select(zcta3, week, BupLog, stream7day, D) %>%
   distinct(zcta3, week, .keep_all = TRUE) %>%
@@ -491,8 +488,8 @@ mt_nodecomp <- nd_results$m_t
 
 # Combine all effects
 effects_florence <- effects_florence %>% mutate(model = "Proposed")
-mt_florence      <- mt_florence %>% mutate(model = "Proposed")
-betas_florence   <- betas_florence %>% mutate(model = "Proposed")
+mt_florence <- mt_florence %>% mutate(model = "Proposed")
+betas_florence <- betas_florence %>% mutate(model = "Proposed")
 
 # Recreate combined effects with new label
 all_effects <- bind_rows(effects_static, effects_florence, effects_nodecomp)
@@ -522,7 +519,7 @@ cat("\n=== Average Effects and CI Widths (All Post-Treatment Weeks) ===\n")
 print(table_avg)
 
 write.csv(table_week22, paste0(fig_dir, "table_week22.csv"), row.names = FALSE)
-write.csv(table_avg, paste0(fig_dir, "table_avg.csv"),    row.names = FALSE)
+write.csv(table_avg, paste0(fig_dir, "table_avg.csv"), row.names = FALSE)
 
 # ============================================================================
 # 15. Plot: Individual ZIP3 Effects for Each Model
@@ -656,7 +653,7 @@ plot_betas <- function(betas_df, model_name) {
   }
 }
 
-plot_betas(betas_static,   "Static")
+plot_betas(betas_static, "Static")
 plot_betas(betas_florence, "Proposed")
 
 # ============================================================================
@@ -746,21 +743,21 @@ table_avg %>%
   ggplot(aes(x = unit, y = mean_ci_width, fill = model)) +
   geom_bar(stat = "identity", position = position_dodge(width = 0.7), width = 0.6) +
   scale_fill_manual(values = c(
-    "Proposed"  = "steelblue",
-    "Static"    = "darkgreen",
+    "Proposed" = "steelblue",
+    "Static" = "darkgreen",
     "No Decomp" = "firebrick"
   )) +
   labs(
-    x    = "ZIP3 (tract-based evacuation rate)",
-    y    = "Average CI Width (percentage points)",
+    x = "ZIP3 (tract-based evacuation rate)",
+    y = "Average CI Width (percentage points)",
     fill = "Model"
   ) +
   theme_minimal() +
   theme(
-    axis.title      = element_text(size = 13),
-    axis.text       = element_text(size = 11),
+    axis.title = element_text(size = 13),
+    axis.text = element_text(size = 11),
     legend.position = "bottom",
-    legend.text     = element_text(size = 11)
+    legend.text = element_text(size = 11)
   )
 ggsave(paste0(fig_dir, "ci_width_comparison.pdf"), width = 10, height = 6)
 
@@ -772,11 +769,11 @@ delta_278_284 <- all_effects %>%
 beta_278_284 <- betas_florence %>%
   filter(unit %in% c("278", "284")) %>%
   mutate(
-    week      = week + 21,
+    week = week + 21,
     effect_pct = (exp(mean_beta * s_max) - 1) * 100,
-    lower_pct  = (exp(lower_b * s_max) - 1) * 100,
-    upper_pct  = (exp(upper_b * s_max) - 1) * 100,
-    type       = "Evacuation Coefficient (β_it)"
+    lower_pct = (exp(lower_b * s_max) - 1) * 100,
+    upper_pct = (exp(upper_b * s_max) - 1) * 100,
+    type = "Evacuation Coefficient (β_it)"
   ) %>%
   select(week, effect_pct, lower_pct, upper_pct, unit, type)
 
@@ -811,19 +808,19 @@ ggplot(interp_data, aes(x = week, color = unit, fill = unit)) +
     labels = c("Sep 10", "Sep 17", "Sep 24", "Oct 1", "Oct 8", "Oct 15", "Oct 22")
   ) +
   labs(
-    x     = "Date (2018)",
-    y     = "% Change in LTOT Buprenorphine Dispensing",
+    x = "Date (2018)",
+    y = "% Change in LTOT Buprenorphine Dispensing",
     color = "ZIP3",
-    fill  = "ZIP3"
+    fill = "ZIP3"
   ) +
   theme_minimal() +
   theme(
-    strip.text      = element_text(size = 13, face = "bold"),
-    axis.title      = element_text(size = 13),
-    axis.text       = element_text(size = 11),
-    axis.text.x     = element_text(angle = 45, hjust = 1),
+    strip.text = element_text(size = 13, face = "bold"),
+    axis.title = element_text(size = 13),
+    axis.text = element_text(size = 11),
+    axis.text.x = element_text(angle = 45, hjust = 1),
     legend.position = "bottom",
-    legend.text     = element_text(size = 11)
+    legend.text = element_text(size = 11)
   )
 ggsave(paste0(fig_dir, "delta_vs_beta_278_284.pdf"), width = 10, height = 10)
 
@@ -852,19 +849,19 @@ p_delta <- interp_data %>%
   ) +
   labs(
     title = "",
-    x     = "Date",
-    y     = "% Change in LTOT Buprenorphine Dispensing",
+    x = "Date",
+    y = "% Change in LTOT Buprenorphine Dispensing",
     color = "ZIP3",
     fill  = "ZIP3"
   ) +
   theme_minimal() +
   theme(
-    #plot.title      = element_text(hjust = 0.5, size = 13, face = "bold"),
-    axis.title      = element_text(size = 20),
-    axis.text       = element_text(size = 18),
-    axis.text.x     = element_text(angle = 45, hjust = 1),
+    #plot.title = element_text(hjust = 0.5, size = 13, face = "bold"),
+    axis.title = element_text(size = 20),
+    axis.text = element_text(size = 18),
+    axis.text.x = element_text(angle = 45, hjust = 1),
     legend.position = "bottom",
-    legend.text     = element_text(size = 18)
+    legend.text = element_text(size = 18)
   )
 
 # Plot 2: beta_it
@@ -890,8 +887,8 @@ p_beta <- interp_data %>%
   ) +
   labs(
     title = " ",
-    x     = "Date",
-    y     = " ",
+    x = "Date",
+    y = " ",
     color = "ZIP3",
     fill  = "ZIP3"
   ) +
