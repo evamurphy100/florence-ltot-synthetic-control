@@ -1,7 +1,6 @@
 # Data
 
-No data files are stored in this repository. The scripts expect the files below
-to be placed in this folder.
+No data files are stored in this repository. 
 
 ## Restricted
 
