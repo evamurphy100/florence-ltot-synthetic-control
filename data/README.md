@@ -25,6 +25,3 @@ run. Everything in `R/03_simulation.R` runs without it.
 | `ZIP_TRACT_122020.xlsx` | HUD ZIP-to-census-tract crosswalk, December 2020, used to apportion tract populations to ZIP3 regions | HUD USPS Crosswalk Files |
 | `NC_2016_reduced.xlsx` | North Carolina tract-level population | TODO: confirm vintage and source before publishing. The filename says 2016 and the manuscript describes the 2020 Census. |
 | `nc_soil_2017_2018.Rdata` | Soil moisture and streamflow covariates for North Carolina | TODO: add the source and the retrieval date |
-
-The evacuation orders and the business recovery figures used to build the
-displaced proportions are described in the manuscript and its supplement.
