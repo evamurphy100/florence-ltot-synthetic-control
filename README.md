@@ -29,24 +29,6 @@ post-hurricane business recovery figures), so that part of
 `R/01_application.R` can be checked against the manuscript's supplement
 without the IQVIA data.
 
-See `data/README.md` for how to request the restricted data.
-
-## Layout
-
-```
-R/
-  01_application.R      data preparation, exposure construction, model fitting, figures
-  02_loo_comparison.R   approximate leave-one-out comparison of the three models
-  03_simulation.R       simulation study (self-contained)
-stan/
-  sc_stan.stan                        proposed hierarchical decomposition model
-  sc_stan_kappa_sens.stan             sensitivity to the prior on kappa
-  sc_stan_hierarchical_reparam.stan   reparameterised hierarchical version
-  sc_stan_spillover.stan              spillover extension
-data/                   not tracked; see data/README.md
-figures/                output, not tracked
-```
-
 ## Requirements
 
 R, with `cmdstanr` and a working CmdStan installation, plus `dplyr`, `tidyr`,
@@ -54,23 +36,6 @@ R, with `cmdstanr` and a working CmdStan installation, plus `dplyr`, `tidyr`,
 `sf`, `tigris`, `terra`, `tidycensus`, `posterior` and `loo`.
 
 The application script also uses `sc.interface`, which wraps the Stan models.
-
-Run the scripts from the top level of the repository.
-
-## Known gaps
-
-These are listed here rather than left for a reader to discover.
-
-- `stan/sc_stan_no_decomp.stan` is referenced by `R/01_application.R` and
-  `R/03_simulation.R` but is not yet in this repository. It needs to be added.
-- `R/03_simulation.R` carries a `TODO` where the disruption trajectory supplied
-  to the model is set. The placeholder values there should be replaced with the
-  values used in the application, which are reported in the supplement.
-- The figure comparing ZIP3s 279 and 285 in the paper is not produced by
-  `R/01_application.R`, which writes only the 278 and 284 panel. The code for
-  the second panel needs to be added.
-- `R/01_application.R` writes `delta_vs_beta_278_284.pdf` twice, at two
-  different points. One of those is likely meant to be a different file.
 
 ## Data availability
 
